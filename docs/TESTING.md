@@ -1,5 +1,39 @@
 # WispLite testing
 
+## Startup and game-mode regression checks
+
+The reviewed source passed 179 tests on Windows with game history available.
+Run the optional game-history test only on a host with a populated Windows game list.
+
+```powershell
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo test --workspace --locked --offline -- --include-ignored
+cargo build --workspace --release --locked --offline
+```
+
+Regression coverage includes the GUI executable header, redirected version output,
+invalid recovery arguments, exact startup target matching, both Windows keys,
+game shortcut pass-through and a single pill-height reservation on either edge.
+
+For release acceptance on a disposable Windows profile, check these cases.
+
+1. Run preview. Verify the taskbar and startup settings stay unchanged.
+2. Run normally from a permanent folder. With taskbar replacement enabled and
+   hiding set to Never, verify a 46-pixel reservation at 100% scale and normal size.
+3. Enable Start with Windows. Sign out and back in and verify a single shell
+   with one recovery child and no console. Disable startup in Task Manager.
+   Check that running the installer leaves the Windows decision intact.
+4. In a full-screen game, tap either Windows key to toggle Start. Check Win+E,
+   Alt+Tab and volume pass through. Disable the Windows-key setting and retest.
+5. Quit the shell and verify Explorer returns and the helper exits. Test an
+   unexpected app exit separately. The helper should restore the taskbar and exit.
+6. Check Defender Protection History after each test. Stop on a detection and
+   retain the event details for review. A clean file scan alone cannot verify
+   sign-in behavior.
+
+## Earlier release results
+
 Environment used: Windows 11 Home (EditionID `Core`), build 26300.10253, Rust 1.100.1 MSVC,
 offline cargo cache (`--locked`).
 

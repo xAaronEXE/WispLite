@@ -148,8 +148,7 @@ goes, and a screenshot that nobody took flies back into the pill.
 
 1. `hide` writes the current state of the taskbar to `taskbar.txt`, then sets it to hide itself and hides its windows. While the file
    exists there is something to put back.
-2. The guard process waits for the main one to end, for whatever reason, and puts it back. It is started by an intermediate process that ends at once,
-   so it does not belong to the process tree of the main one and “End process tree” does not reach it.
+2. A direct child waits for the shell to exit and restores the taskbar. It never relaunches the app. Ending the whole process tree also stops recovery.
    If Explorer is down at that moment, the guard keeps trying for ten minutes.
 3. If both die, the next start (or `smooth --restore`) finds the file.
 4. If Explorer restarts, it broadcasts `TaskbarCreated`. The new taskbar is hidden again.

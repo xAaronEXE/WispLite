@@ -171,6 +171,7 @@ pub struct Overlay {
     unseen: bool,
     /// Something is full screen here, and the edge belongs to it.
     kept_off: bool,
+    input_hidden: bool,
     hide_at: Option<Instant>,
 }
 
@@ -229,6 +230,7 @@ impl Overlay {
             alone: false,
             unseen: false,
             kept_off: false,
+            input_hidden: false,
             hide_at: None,
         };
         win::visible(show, true);
@@ -281,7 +283,7 @@ impl Overlay {
     }
     /// The part of the monitor the bar needs, down to the edge: `left, top, right, bottom`.
     pub fn area(&self, st: &State) -> (i32, i32, i32, i32) {
-        let (m, h) = (&self.m, ((layout::STRIP + 4.0 - layout::MARGIN) * self.scale).round() as i32);
+        let (m, h) = (&self.m, (layout::STRIP * self.scale).round() as i32);
         match st.cfg.bar.edge {
             Edge::Bottom => (m.x, m.y + m.h - h, m.x + m.w, m.y + m.h),
             Edge::Top => (m.x, m.y, m.x + m.w, m.y + h),
@@ -795,8 +797,14 @@ impl Overlay {
         }
     }
     /// For games: not even the thread at the edge stays.
-    pub fn vanish(&self, gone: bool) {
-        win::visible(self.input, !gone);
+    pub fn vanish(&mut self, gone: bool) {
+        if self.input_hidden != gone {
+            self.input_hidden = gone;
+            win::visible(self.input, !gone);
+            if !gone {
+                win::raise(self.input);
+            }
+        }
     }
 
     /// Finish what was scheduled. Returns when to look again.

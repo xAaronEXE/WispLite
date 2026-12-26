@@ -1191,21 +1191,30 @@ impl App {
         self.look_around();
     }
 
-    /// Hide the taskbar, take the keys: whatever the settings say.
-    pub fn take_over(&mut self) {
+    /// Take the keys. In a game only the Windows key stays ours, so Start opens instead of Windows.
+    fn keys(&mut self) {
         let g = &self.st.cfg.general;
         let on = !self.run.trial;
-        keys::WIN.store(on && g.win_key, Relaxed);
-        keys::ALT_TAB.store(on && g.alt_tab, Relaxed);
-        keys::VOLUME.store(on && g.media_keys, Relaxed);
-        // The list of Windows does the job when ours has nothing to show.
         let clips = g.clips_key && self.st.cfg.feeds.clipboard;
-        keys::CLIPS.store(on && clips, Relaxed);
-        if on && !self.game && (g.win_key || g.alt_tab || g.media_keys || clips) {
+        keys::START_ONLY.store(self.game, Relaxed);
+        keys::WIN.store(on && g.win_key, Relaxed);
+        keys::ALT_TAB.store(on && !self.game && g.alt_tab, Relaxed);
+        keys::VOLUME.store(on && !self.game && g.media_keys, Relaxed);
+        // The list of Windows does the job when ours has nothing to show.
+        keys::CLIPS.store(on && !self.game && clips, Relaxed);
+        let hooks = on && (g.win_key || !self.game && (g.alt_tab || g.media_keys || clips));
+        if hooks {
             keys::start(self.link.post(Msg::Key));
         } else {
             keys::stop();
         }
+    }
+
+    /// Hide the taskbar, take the keys: whatever the settings say.
+    pub fn take_over(&mut self) {
+        self.keys();
+        let g = &self.st.cfg.general;
+        let on = !self.run.trial;
         if on && g.replace_taskbar {
             taskbar::hide();
             self.after(Tick::Cover, 500);
@@ -1311,7 +1320,7 @@ impl App {
         }
     }
 
-    /// Step aside on screens where something covers everything; let go of the keys during games.
+    /// Step aside on screens where something covers everything; keep Start available in games.
     pub fn look_around(&mut self) {
         let front = wins::foreground();
         let mut covered: Vec<isize> = vec![];
@@ -1336,12 +1345,9 @@ impl App {
             self.game = game;
             if game {
                 self.close(false);
-                keys::stop();
+                self.keys();
             } else {
                 self.take_over();
-            }
-            for s in &self.screens {
-                s.vanish(game);
             }
             self.dirty |= topic::CLOCK;
         }
@@ -1391,6 +1397,7 @@ impl App {
                 self.screens[n].step_aside(&self.st, self.motion, side, from);
                 self.dirty |= topic::CLOCK;
             }
+            self.screens[n].vanish(self.game && side == Side::Gone);
             if pointed {
                 self.after(Tick::Look, 400);
             }
@@ -1514,6 +1521,11 @@ impl App {
         }
         self.dirty |= topic::VIEW;
         if what != What::Switcher && !self.run.hands_off {
+            if self.game {
+                if let Some(s) = self.screens.iter_mut().find(|s| s.m.id == monitor) {
+                    s.vanish(false);
+                }
+            }
             if let Some(h) = self.screen(monitor).map(|s| s.input) {
                 let front = wins::foreground();
                 if front != h {

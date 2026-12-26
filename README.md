@@ -1,6 +1,6 @@
 # WispLite
 
-A floating bar for Windows 11 that sits beside the Explorer taskbar and leaves it in place.
+A floating bar for Windows 11 that can hide the Explorer taskbar while running.
 
 WispLite is free software under the **GNU General Public License version 3 only** (`GPL-3.0-only`).
 It has no telemetry, no accounts, no ads and no update nagging. Private features (clipboard
@@ -19,7 +19,7 @@ baseline was reconstructed from that upstream tag and is documented in
 - Visible name **WispLite**, binary `wisplite.exe`, version `1.0.0`.
 - Compatible companion mode: a bar with the existing layout (bottom edge, four main islands,
   top row of eight, pill height 46) and the familiar navy / white / teal icon.
-- Runs beside the Windows taskbar. It never replaces Explorer, never registers a shell, and
+- Turn off **Replace the taskbar** to keep the Windows taskbar visible. It never replaces Explorer, never registers a shell, and
   never claims to be a full desktop environment.
 - Full Wisp desktop features (standalone shell, protected-profile handover) belong to the
   separate project `xAaronEXE/Wisp`.
@@ -37,6 +37,23 @@ baseline was reconstructed from that upstream tag and is documented in
 | Claude status-line hook | `wisplite.exe --wisplite-statusline` |
 
 WispLite never reads or writes `%LOCALAPPDATA%\Wisp`, the old Wisp profile.
+
+## Startup, games and bar height
+
+Run `wisplite.exe` directly from a permanent folder. Enable **Start with Windows** in
+Settings to start it at sign-in. Keep only one of Wisp and WispLite enabled at a time
+so they don't compete for the same keys and taskbar. Preview mode leaves Windows in control.
+
+With **Replace the taskbar** on and hiding set to **Never**, the default reservation
+for maximized windows is one pill high plus the edge margin (54 logical pixels at normal
+size).
+In a full-screen game, **Step aside for games** hides the bar. If **Windows key** is
+enabled, tapping either Windows key opens WispLite Start. Win shortcuts, Alt+Tab and
+media keys pass through during game mode.
+
+The startup toggle applies to this exact executable. After moving or installing a new copy,
+check the toggle again. Windows Startup Apps settings take precedence. A recovery helper
+restores the taskbar after an unexpected exit. It never restarts the app.
 
 ## Use it
 
@@ -68,8 +85,7 @@ cargo test --workspace --locked --no-fail-fast
 cargo build --release --locked
 ```
 
-The release binary is `target/release/wisplite.exe`. Tests: **172 passed, 0 failed,
-1 ignored** (the ignored test needs game history and is unrelated to the shell). Details in
+The release binary is `target/release/wisplite.exe`. Tests: **179 passed**, including the optional game-history test. Details in
 [docs/TESTING.md](docs/TESTING.md).
 
 Rendered previews (no desktop takeover) can be produced without starting the bar:

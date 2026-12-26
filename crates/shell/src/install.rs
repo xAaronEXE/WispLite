@@ -31,17 +31,47 @@ fn wrong(m: impl std::fmt::Display) -> Error {
     Error::new(E_FAIL, m.to_string())
 }
 
-pub fn autostart() -> bool {
-    let off = util::reg_bytes(HKEY_CURRENT_USER, APPROVED, smooth_core::APP_ID).is_some_and(|b| b.first().is_some_and(|b| b & 1 != 0));
-    !off && util::reg_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID).is_some()
+fn matches_startup(command: &str, path: &Path) -> bool {
+    path.is_absolute() && command.trim().eq_ignore_ascii_case(&format!("\"{}\"", path.display()))
 }
+
+fn disabled_by_windows() -> bool {
+    util::reg_bytes(HKEY_CURRENT_USER, APPROVED, smooth_core::APP_ID).is_some_and(|b| b.first().is_some_and(|b| b & 1 != 0))
+}
+
+fn owns_startup() -> bool {
+    util::reg_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID).is_some_and(|cmd| matches_startup(&cmd, &exe()))
+}
+
+pub fn autostart() -> bool {
+    !disabled_by_windows() && owns_startup()
+}
+
+/// Only an explicit toggle can enable startup. Never override Task Manager.
 pub fn set_autostart(on: bool) -> Done {
-    util::reg_delete(HKEY_CURRENT_USER, APPROVED, smooth_core::APP_ID);
+    let path = std::env::current_exe().map_err(wrong)?;
     if on {
-        util::reg_set_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID, &format!("\"{}\"", exe().display()))
+        if disabled_by_windows() {
+            return Err(wrong("Startup disabled by Windows. Enable this app in Task Manager > Startup apps."));
+        }
+        util::reg_set_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID, &format!("\"{}\"", path.display()))
     } else {
-        util::reg_delete(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID);
+        if owns_startup() {
+            util::reg_delete(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID);
+            if owns_startup() {
+                return Err(wrong("Could not remove this app from Windows startup."));
+            }
+        }
         Ok(())
+    }
+}
+
+#[test]
+fn startup_belongs_to_the_exact_copy_without_extra_arguments() {
+    let path = Path::new(r"C:\My Apps\shell.exe");
+    assert!(matches_startup(r#""c:\My Apps\SHELL.exe""#, path));
+    for other in [r#""C:\Old\shell.exe""#, r#""C:\My Apps\shell.exe" --try"#, ""] {
+        assert!(!matches_startup(other, path));
     }
 }
 
@@ -94,10 +124,6 @@ pub fn install() -> Done {
         util::reg_set_u32(HKEY_CURRENT_USER, REMOVE, k, v)?;
     }
     if from != to {
-        // From now on Windows starts the installed copy, not the downloaded one.
-        if util::reg_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID).is_some() {
-            util::reg_set_text(HKEY_CURRENT_USER, RUN, smooth_core::APP_ID, &format!("\"{path}\""))?;
-        }
         Command::new(&to).spawn().map_err(wrong)?;
     }
     Ok(())
