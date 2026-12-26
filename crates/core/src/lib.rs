@@ -23,4 +23,8 @@ pub mod usage;
 pub use smooth_shapes::{color, geom, rect, Rect};
 
 /// The one place the product name lives.
-pub const APP: &str = "Wisp";
+pub const APP: &str = "WispLite";
+/// Internal namespaces (registry values, folders, recovery records). Separate from Wisp.
+pub const APP_ID: &str = "WispLite";
+/// Portable override for the data folder.
+pub const HOME_VAR: &str = "WISPLITE_HOME";

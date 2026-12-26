@@ -110,7 +110,7 @@ pub fn text_cursor(on: bool) {
 }
 
 fn call_message() -> u32 {
-    unsafe { RegisterWindowMessageW(w!("WispShellCall")) }
+    unsafe { RegisterWindowMessageW(w!("WispLiteShellCall")) }
 }
 
 unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
@@ -215,8 +215,8 @@ unsafe extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT
     }
 }
 
-pub const CLASS: PCWSTR = w!("WispShell");
-const HOST: PCWSTR = w!("WispShellHost");
+pub const CLASS: PCWSTR = w!("WispLiteShell");
+const HOST: PCWSTR = w!("WispLiteShellHost");
 
 pub fn register() -> Result<()> {
     unsafe {

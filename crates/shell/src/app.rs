@@ -1870,8 +1870,8 @@ impl App {
         self.after(Tick::Clean, 40_000);
         let own = own.to_string();
         match news {
-            Some(News::Updated) => self.say_update(&tr("Wisp is now {}").replace("{}", &own), tr("Click to see what is new")),
-            Some(News::Failed(v)) => self.say_update(&tr("Wisp {} did not start").replace("{}", &v), &tr("So this is {} again").replace("{}", &own)),
+            Some(News::Updated) => self.say_update(&tr("WispLite is now {}").replace("{}", &own), tr("Click to see what is new")),
+            Some(News::Failed(v)) => self.say_update(&tr("WispLite {} did not start").replace("{}", &v), &tr("So this is {} again").replace("{}", &own)),
             None => {}
         }
     }
@@ -1884,6 +1884,9 @@ impl App {
         }
     }
     pub fn look_for_update(&mut self) {
+        if !smooth_core::release::FEED_READY {
+            return;
+        }
         if !self.st.update.busy() {
             self.st.update.stage = Stage::Looking;
             self.dirty |= topic::UPDATE;
@@ -1916,7 +1919,7 @@ impl App {
             if looking {
                 return;
             }
-            self.say_update(&tr("Wisp {} is here").replace("{}", &v.to_string()), tr("Click to see what is new"));
+            self.say_update(&tr("WispLite {} is here").replace("{}", &v.to_string()), tr("Click to see what is new"));
         }
     }
     /// A timer goes on in the next copy.

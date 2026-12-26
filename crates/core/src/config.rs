@@ -262,7 +262,7 @@ pub struct Games {
     pub exes: Vec<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Feeds {
     pub github: String,
@@ -367,11 +367,6 @@ impl Default for Alerts {
 impl Default for Games {
     fn default() -> Self {
         Self { step_aside: true, exes: vec![] }
-    }
-}
-impl Default for Feeds {
-    fn default() -> Self {
-        Self { github: String::new(), calendars: vec![], clipboard: false, screen_time: false }
     }
 }
 

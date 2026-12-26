@@ -35,13 +35,13 @@ pub fn take(p: PWSTR) -> String {
     }
 }
 
-/// `%LOCALAPPDATA%\Wisp`, or `WISP_HOME` for tests and portable use.
+/// `%LOCALAPPDATA%\WispLite`, or `WISPLITE_HOME` for tests and portable use.
 pub fn data_dir() -> PathBuf {
-    if let Some(p) = std::env::var_os("WISP_HOME") {
+    if let Some(p) = std::env::var_os(smooth_core::HOME_VAR) {
         return p.into();
     }
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join(smooth_core::APP)
+    base.join(smooth_core::APP_ID)
 }
 
 pub fn now() -> i64 {
