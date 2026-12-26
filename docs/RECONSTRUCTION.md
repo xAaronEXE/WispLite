@@ -1,15 +1,35 @@
-# How this baseline was recovered
+# Reconstruction note
 
-The original customized Wisp 0.5.0 checkout and its snapshot archive were removed from this PC by an outside process while the repository was being inspected (about 2026-12-26 02:06 local time). Before that happened, the snapshot and original binary hashes were verified:
+The original working checkout and its snapshot of the customized Wisp source were deleted
+from this computer by an external process during the previous session. No copy survived. To
+keep the work moving, the baseline was **reconstructed**, not recovered.
 
-- Snapshot `WispLite-baseline.zip`: SHA-256 `f0e638329a897e3cecd04eada73158aef9f25ee6d44cef7b4b278207175fb059`
-- Original `target/release/wisp.exe`: 3,585,024 bytes, SHA-256 `e665e5f0c1e984729656ad60431e6495f0c082842a341f6287324e1d8ef5dc97`
-- Original HEAD: upstream `fursonek/smooth` v0.5.0, commit `42bcc18a8b64c7e0c5b82c5d0191aff53a04daea`, shallow, with 27 modified files.
+## What the baseline is
 
-This baseline is reconstructed from the full upstream history at that commit plus the local changes that were observed before the loss. The changes that were preserved in the diff output, the guardian review history and the files read from disk are applied here. The following parts were lost and were recreated:
+- Upstream project: [fursonek/smooth](https://github.com/fursonek/smooth), tag `v0.5.0`,
+  commit `42bcc18a8b64c7e0c5b82c5d0191aff53a04daea`, full history (71 commits) cloned.
+- On top of that commit, a single baseline commit `91a67e6` ("Wisp 0.5.0 customized baseline
+  (reconstructed)") reapplies the local customizations that had been observed before the loss:
+  product name Wisp, Polish strings, settings toggles, notification clear-all confirmation,
+  screen-time and privacy defaults off, release/repository placeholders, tests and docs.
+- Icons were redrawn from the described look (navy rounded tile, white islands, teal pill;
+  WispLite adds a white "L" mark) with a small Python/PIL script. The original `.ico` bytes
+  were not recovered.
 
-- `crates/shell/res/smooth.ico` (36,539 bytes originally) is replaced by a newly drawn navy/white/teal icon at 16, 20, 24, 32, 48, 64, 128 and 256 pixels.
-- Two small local edits whose exact content was not recorded (`crates/shell/src/overlay.rs`) are not included.
-- The "Clear all notifications" button is reimplemented from the product requirements: a fixed button, outside the scrolling notification list, visible only when notifications exist, with a note that Windows is asked to dismiss them too.
+## What is known to differ or is missing
 
-The reconstructed baseline has its own tests: see `STATUS.md` in each product repository.
+- Exact original source lines, commit history and any changes not observed before the loss.
+- The original executable (`3,585,024` bytes, SHA-256 starting `e665e5f0…`) and its icon.
+- The original `Preview Wisp.lnk` and the `%LOCALAPPDATA%\Wisp` profile on this PC no longer
+  exist; neither was recreated on the host.
+
+## Durable baseline copies
+
+`C:\Users\desse\WispBaselineBackup` holds:
+
+- `Wisp-baseline.exe`, `Wisp-baseline-source.zip`, `Wisp-baseline.bundle`, `LICENSE`,
+  `MANIFEST.sha256`, `RECONSTRUCTION.md`.
+
+The WispLite and Wisp repositories descend from that baseline commit, so this file stays in
+both histories. If you have the original source or icon elsewhere, compare it against commit
+`91a67e6` and reapply product-specific changes on top.
